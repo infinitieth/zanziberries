@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101715"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.webmanifest?v=8.1"><title>Zanziberries</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101715"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.webmanifest?v=9"><title>Zanziberries</title>
 <style>
 :root{color-scheme:dark;font-family:system-ui,-apple-system,sans-serif;background:#101715;color:#eee7db;--gold:#d8b987;--dim:#8c9a90}*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:radial-gradient(ellipse at 30% 18%,#263b35 0%,#101715 60%,#090e0c 100%);overscroll-behavior:none}button{font:inherit;color:inherit;cursor:pointer;border:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}button:focus-visible{outline:2px solid var(--gold)}main{width:min(100%,520px);margin:auto;padding: max(12px,env(safe-area-inset-top)) 10px max(18px,env(safe-area-inset-bottom));min-height:100dvh;display:flex;flex-direction:column;justify-content:center;gap:14px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 4px}h1{font-family:Georgia,serif;font-size:clamp(23px,7vw,34px);font-weight:normal;letter-spacing:-.04em;margin:0;color:var(--gold)}.quiet{background:#25342d;border:1px solid #475a4c;border-radius:10px;padding:9px 12px;font-size:14px}#hud{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;text-align:center;align-items:center}#hud > div{padding:5px;min-width:0}.label{color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.1em}.number{font-size:24px;font-variant-numeric:tabular-nums;font-weight:650;line-height:1.2}.stars{font-size:20px;letter-spacing:1px;white-space:nowrap;color:#acb0a3}.filled{color:#f3c66c;text-shadow:0 0 7px #ecb54d55}.goal{display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;min-height:27px}.goal img{width:25px;height:25px;border-radius:5px}.goal b{font-variant-numeric:tabular-nums}.progress{height:3px;background:#38463e;overflow:hidden;border-radius:3px}.progress span{display:block;height:100%;background:#d9a960;transition:width .18s}#board{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;padding:3px;background:#0a100e;border:1px solid #847052;border-radius:10px;touch-action:none;user-select:none;-webkit-user-select:none;aspect-ratio:1;position:relative;isolation:isolate} .tile{min-width:0;min-height:0;padding:0;position:relative;background:#152520;border:1px solid #40504450;border-radius:8px;overflow:hidden;aspect-ratio:1;display:grid;place-items:center;touch-action:none}.tile img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;transition:transform .13s}.tile.selected{outline:2px solid #f5de9d;z-index:2;box-shadow:0 0 12px #f5de9d88}.tile.selected img{transform:scale(.89)}.tile.ice:after{content:"❄";position:absolute;inset:0;display:grid;place-content:end;box-sizing:border-box;padding:1px 3px;border:0;border-radius:7px;color:#f0fdff;font:600 clamp(13px,4vw,20px)/1 system-ui,sans-serif;text-shadow:0 1px 3px #123849,0 0 4px #73d7ff;pointer-events:none;z-index:2;background:linear-gradient(135deg,#f2feffe0 0%,#abdeef80 9%,transparent 30%),linear-gradient(315deg,#e7f9ffd0 0%,#9edbf075 15%,transparent 41%),linear-gradient(157deg,transparent 0 19%,#d2f7ff8c 20%,#9cdef02e 22%,transparent 24%),linear-gradient(43deg,transparent 0 14%,#c8f3ff9e 15%,#89c9eb33 17%,transparent 19%),linear-gradient(100deg,#c3edff26,transparent 35%,#7ac6e226)}.tile.ice2:after{content:"❄❄";letter-spacing:-2px;background:linear-gradient(135deg,#f8fefff0 0%,#b9ebffad 14%,transparent 35%),linear-gradient(315deg,#f0fdffea 0%,#a2dcef95 22%,transparent 47%),linear-gradient(157deg,transparent 0 19%,#d2f7ffb0 20%,#9cdef04e 22%,transparent 25%),linear-gradient(43deg,transparent 0 14%,#c8f3ffc0 15%,#89c9eb55 17%,transparent 21%),linear-gradient(100deg,#b4e7ff50,#d0f8ff18 50%,#99d8f555)}.tile .power{position:absolute;inset:4%;border:2px solid #fbdf84;border-radius:50%;box-shadow:0 0 8px #f4c75d;background:#0002;display:flex;align-items:flex-end;justify-content:center;font-size:clamp(11px,3.8vw,18px);color:#fff2c6;text-shadow:0 1px 3px #000;pointer-events:none}.tile .power.color{border-color:#e6b5ff;box-shadow:0 0 9px #d187fc}.tile.pop img{animation:pop .19s ease-in both}.tile.pop:before{content:"";position:absolute;inset:15%;border:2px solid var(--juice,#e74c60);border-radius:50%;z-index:3;animation:splash .19s ease-out both;pointer-events:none}.tile.drop img{animation:drop .15s ease-out}@keyframes pop{0%{transform:scale(1.06)}45%{transform:scale(1.2);filter:brightness(1.25)}100%{transform:scale(.16);opacity:0}}@keyframes splash{0%{transform:scale(.25);opacity:1}100%{transform:scale(1.5);opacity:0}}@keyframes drop{from{transform:translateY(-45%);opacity:.5}to{transform:translateY(0);opacity:1}}#boosters{display:flex;gap:9px;justify-content:center}#boosters button{flex:1;padding:10px 4px;background:#25342d;border:1px solid #475a4c;border-radius:10px;font-size:13px}#boosters button.active{border-color:#e8c07c;color:#f5cc86}#boosters button:disabled{opacity:.35;cursor:default}.footer{display:flex;justify-content:space-between;align-items:center;color:var(--dim);font-size:12px}.overlay{position:fixed;inset:0;background:#030806cb;backdrop-filter:blur(8px);display:grid;place-items:center;z-index:10;padding:18px}.overlay[hidden],section[hidden]{display:none!important}.panel{background:#17241e;border:1px solid #746447;border-radius:19px;padding:24px;width:min(100%,390px);text-align:center;box-shadow:0 10px 60px #0008}.panel h2{font:normal 32px Georgia;color:var(--gold);margin:0 0 12px}.panel .stars{font-size:38px}.panel p{color:#bac4b8}.primary{display:block;width:100%;padding:13px 16px;border-radius:10px;background:#d5b27c;color:#172018;font-weight:700;margin:9px 0}.mapgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.level{background:#24342b;border:1px solid #435247;border-radius:10px;min-height:64px;display:grid;align-content:center;gap:4px}.level .stars{font-size:12px;letter-spacing:0}.level.locked{opacity:.35}.maphead{display:flex;justify-content:space-between;align-items:center;margin:8px 0}.maphead h2{font:normal 25px Georgia;color:var(--gold);margin:0}.pager{display:flex;justify-content:space-between;margin-top:14px;gap:10px}.notice{min-height:18px;text-align:center;font-size:12px;color:var(--dim)}@media(max-height:650px){main{gap:8px}#hud .number{font-size:20px}#boosters button{padding:6px 2px}}
 @media(prefers-reduced-motion:reduce){.tile img,.tile:before{animation:none!important;transition:none!important}}
@@ -121,8 +121,12 @@
 @keyframes combo-spray{0%,22%{opacity:0;transform:translate(-50%,-50%) scale(.2)}40%{opacity:.86}78%{opacity:.55}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--rot)) scale(.65)}}
 #version{font-size:10px;color:var(--dim);padding:7px 5px;background:transparent;border:0;cursor:pointer;line-height:1.2;white-space:nowrap}
 @media(prefers-reduced-motion:reduce){#comboFX{display:none}#praise.active{animation:none;opacity:1}#praise:before{animation:none;opacity:0}}
+/* Alpha 9: the outer shell fractures while the frozen berry stays put. */
+.tile.ice-crack:after{animation:ice-crack var(--duration,320ms) ease-out var(--delay,0ms) both}
+@keyframes ice-crack{0%,25%{opacity:1;filter:none}46%{opacity:1;filter:brightness(1.75)}72%{opacity:.35;filter:brightness(1.3)}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.tile.ice-crack:after{animation:none}}
 </style></head><body><main><header><h1>Zanziberries</h1><button class="quiet" id="mapBtn" aria-label="My levels and stars"><span class="nav-star" aria-hidden="true">★</span> My levels</button></header>
-<section id="play"><div id="hud"><div><div class="label">Level</div><div class="number" id="levelNo">1</div></div><div><div class="label">Score</div><div class="number" id="score">0</div></div><div><div class="label">Moves</div><div class="number" id="moves">25</div></div></div><div style="display:flex;align-items:center;justify-content:space-between;padding:4px 3px"><div id="stars" class="stars"></div><div id="goal" class="goal"></div></div><div class="progress"><span id="bar"></span></div><div id="board-wrap"><div id="board" role="grid" aria-label="Berry board"></div><div id="comboFX" aria-hidden="true"></div><div id="praise" aria-live="polite" aria-atomic="true"></div></div><div id="notice" class="notice" aria-live="polite"></div><div id="boosters"><button data-boost="pick">Pick · <span id="pickN"></span></button><button data-boost="mix">Mix · <span id="mixN"></span></button><button data-boost="moves">+5 moves · <span id="movesN"></span></button></div><div class="footer" style="margin-top:12px"><button class="quiet" id="restart">Restart</button><button id="version" class="quiet" type="button" title="Reload and check for a newer version" aria-label="Refresh game and check for updates">Alpha 8.1 · Refresh</button><button id="haptics" class="quiet" aria-pressed="false">Haptics: Off</button></div></section>
+<section id="play"><div id="hud"><div><div class="label">Level</div><div class="number" id="levelNo">1</div></div><div><div class="label">Score</div><div class="number" id="score">0</div></div><div><div class="label">Moves</div><div class="number" id="moves">25</div></div></div><div style="display:flex;align-items:center;justify-content:space-between;padding:4px 3px"><div id="stars" class="stars"></div><div id="goal" class="goal"></div></div><div class="progress"><span id="bar"></span></div><div id="board-wrap"><div id="board" role="grid" aria-label="Berry board"></div><div id="comboFX" aria-hidden="true"></div><div id="praise" aria-live="polite" aria-atomic="true"></div></div><div id="notice" class="notice" aria-live="polite"></div><div id="boosters"><button data-boost="pick">Pick · <span id="pickN"></span></button><button data-boost="mix">Mix · <span id="mixN"></span></button><button data-boost="moves">+5 moves · <span id="movesN"></span></button></div><div class="footer" style="margin-top:12px"><button class="quiet" id="restart">Restart</button><button id="version" class="quiet" type="button" title="Reload and check for a newer version" aria-label="Refresh game and check for updates">Alpha 9 · Refresh</button><button id="haptics" class="quiet" aria-pressed="false">Haptics: Off</button></div></section>
 <section id="map" hidden><div class="maphead"><h2>My levels</h2><span id="totalStars" class="stars"></span></div><div id="mapgrid" class="mapgrid"></div><div class="pager"><button class="quiet" id="prev">‹ Earlier</button><span id="pageNo"></span><button class="quiet" id="next">Later ›</button></div><button class="primary" id="resume">Back to game</button></section>
 </main><div id="result" class="overlay" hidden><div class="panel"><h2 id="resultTitle"></h2><div id="resultStars" class="stars"></div><p id="resultText"></p><button id="nextLevel" class="primary">Next level</button><button id="retry" class="primary">Play again</button><button id="resultMap" class="quiet">★ My levels</button></div></div>
 <script>
@@ -135,9 +139,55 @@ function config(l){let stage=Math.floor((l-1)/5), colors=l<4?5:6, kind=l<3?'scor
 function fruit(t){return{t,p:null}}function newFruit(){return fruit(rand(cfg.colors))}function type(i){return board[i]?.t??-1}
 function matches(){const runs=[];for(let y=0;y<N;y++)for(let x=0;x<N;){let i=y*N+x,t=type(i),end=x+1;while(end<N&&t>=0&&type(y*N+end)===t)end++;if(t>=0&&end-x>=3)runs.push({a:Array.from({length:end-x},(_,k)=>i+k),axis:'h'});x=end}for(let x=0;x<N;x++)for(let y=0;y<N;){let i=y*N+x,t=type(i),end=y+1;while(end<N&&t>=0&&type(end*N+x)===t)end++;if(t>=0&&end-y>=3)runs.push({a:Array.from({length:end-y},(_,k)=>i+k*N),axis:'v'});y=end}return runs}
 function swap(a,b){[board[a],board[b]]=[board[b],board[a]]}
-function canMove(){for(let a=0;a<SIZE;a++)for(const b of [a+1,a+N])if(b<SIZE&&adj(a,b)){if(board[a]?.p||board[b]?.p)return true;swap(a,b);let ok=matches().length>0;swap(a,b);if(ok)return true}return false}
-function fresh(){do{board=[];for(let i=0;i<SIZE;i++){let t;do{t=rand(cfg.colors)}while((i%N>1&&type(i-1)===t&&type(i-2)===t)||(i>=2*N&&type(i-N)===t&&type(i-2*N)===t));board.push(fruit(t))}}while(!canMove())}
-function start(l){level=l;cfg=config(l);score=collected=0;moves=cfg.moves;selected=-1;busy=finished=false;boostMode='';ice=Array(SIZE).fill(0);let positions=Array.from({length:SIZE},(_,i)=>i);for(let k=0;k<cfg.ice;k++){let j=rand(positions.length);ice[positions.splice(j,1)[0]]=cfg.iceLayers}fresh();clearPraise();$('result').hidden=true;showPlay();draw()}
+function movablePair(a,b){return b>=0&&b<SIZE&&a>=0&&a<SIZE&&adj(a,b)&&!ice[a]&&!ice[b]}
+function canMove(){for(let a=0;a<SIZE;a++)for(const b of [a+1,a+N])if(movablePair(a,b)){if(board[a]?.p||board[b]?.p)return true;swap(a,b);let ok=matches().length>0;swap(a,b);if(ok)return true}return false}
+function freePairs(){let n=0;for(let a=0;a<SIZE;a++)for(const b of [a+1,a+N])if(movablePair(a,b))n++;return n}
+function formsRun(i,t){
+ const x=i%N,y=Math.floor(i/N);
+ for(let k=-2;k<=0;k++){
+  if(x+k>=0&&x+k+2<N&&[i+k,i+k+1,i+k+2].every(j=>j===i||type(j)===t))return true;
+  if(y+k>=0&&y+k+2<N&&[i+k*N,i+(k+1)*N,i+(k+2)*N].every(j=>j===i||type(j)===t))return true;
+ }
+ return false;
+}
+function fresh(preserveIceFruit=false){
+ const fixed=preserveIceFruit?board.slice():null;
+ // First try to reassemble only the movable part of the board. Ice stays at the same positions.
+ for(let attempt=0;attempt<160;attempt++){
+  board=Array(SIZE).fill(null);
+  if(fixed)for(let i=0;i<SIZE;i++)if(ice[i])board[i]=fixed[i];
+  let valid=true;
+  for(let i=0;i<SIZE;i++){
+   if(board[i])continue;
+   const choices=Array.from({length:cfg.colors},(_,t)=>t).filter(t=>!formsRun(i,t));
+   if(!choices.length){valid=false;break}
+   board[i]=fruit(choices[rand(choices.length)]);
+  }
+  if(valid&&!matches().length&&canMove())return;
+ }
+ // In a rare locked configuration the entire board must be rebuilt; ice cells/layers still stay put.
+ if(preserveIceFruit){fresh(false);return}
+ // Every generated ice layout has free adjacent pairs. Seed a legal match opportunity if needed.
+ const pairs=[];for(let a=0;a<SIZE;a++)for(const b of [a+1,a+N])if(movablePair(a,b))pairs.push([a,b]);
+ if(!pairs.length)throw Error('No free adjacent cells');
+ for(;;){
+  board=Array(SIZE).fill(null);
+  const [a,b]=pairs[rand(pairs.length)],vertical=Math.floor(a/N)===Math.floor(b/N);
+  const local=vertical?Math.floor(a/N):a%N;
+  const step=vertical?N:1,lo=Math.max(-2,-local),hi=Math.min(0,N-3-local);
+  const k=lo+rand(hi-lo+1),target=rand(cfg.colors),other=(target+1+rand(cfg.colors-1))%cfg.colors;
+  board[a]=fruit(other);board[b]=fruit(target);
+  for(let j=0;j<3;j++){const i=a+(k+j)*step;if(i!==a)board[i]=fruit(target)}
+  let valid=true;
+  for(let i=0;i<SIZE;i++){if(board[i])continue;const choices=Array.from({length:cfg.colors},(_,t)=>t).filter(t=>!formsRun(i,t));if(!choices.length){valid=false;break}board[i]=fruit(choices[rand(choices.length)])}
+  if(valid&&!matches().length&&canMove())return;
+ }
+}
+function start(l){
+ level=l;cfg=config(l);score=collected=0;moves=cfg.moves;selected=-1;busy=finished=false;boostMode='';
+ do{ice=Array(SIZE).fill(0);let positions=Array.from({length:SIZE},(_,i)=>i);for(let k=0;k<cfg.ice;k++){let j=rand(positions.length);ice[positions.splice(j,1)[0]]=cfg.iceLayers}}while(freePairs()<4);
+ fresh();clearPraise();$('result').hidden=true;showPlay();draw()
+}
 function praiseFor(popped,waves=1){
  return popped>=23||(waves>=5&&popped>=18)?'Incredible':popped>=16||(waves>=4&&popped>=13)?'Perfect':popped>=11||(waves>=3&&popped>=10)?'Very good':popped>=7?'Good':popped>=4?'OK':'';
 }
@@ -189,7 +239,7 @@ updateHaptics();
 function starCount(s){let thresholds=[1,1.23,1.55,1.95,2.5];return thresholds.filter(v=>s>=cfg.base*v).length}
 function starHTML(n){return Array.from({length:5},(_,i)=>'<span class="'+(i<n?'filled':'')+'">'+(i<n?'★':'☆')+'</span>').join('')}
 function objective(){return cfg.kind==='ice'?ice.every(x=>!x):cfg.kind==='collect'?collected>=cfg.target:score>=cfg.base}
-function draw(drops=[],born=[]){const el=$('board'),frag=document.createDocumentFragment();for(let i=0;i<SIZE;i++){let b=board[i],cell=document.createElement('button');cell.className='tile'+(i===selected?' selected':'')+(ice[i]?' ice ice'+ice[i]:'')+(drops.includes(i)?' drop':'')+(born.includes(i)?' born':'')+(b?.p?' special special-'+b.p:'')+(b?' fruit-'+b.t:'');cell.dataset.i=i;cell.setAttribute('aria-label',b?names[b.t]+(b.p?' '+b.p:''):'empty');if(b){const img=document.createElement('img');img.src=ART[b.t];img.alt='';cell.append(img);cell.style.setProperty('--juice',juices[b.t]);if(b.p==='color'){let p=document.createElement('span');p.className='prism';cell.append(p)}}frag.append(cell)}el.replaceChildren(frag);$('levelNo').textContent=level;$('score').textContent=score.toLocaleString('en-US');$('moves').textContent=moves;$('stars').innerHTML=starHTML(starCount(score));$('bar').style.width=Math.min(100,score/(cfg.base*2.5)*100)+'%';$('goal').innerHTML=cfg.kind==='ice'?'❄ <b>'+ice.filter(Boolean).length+'</b> left':cfg.kind==='collect'?'<img src="'+ART[cfg.fruit]+'"><b>'+Math.max(0,cfg.target-collected)+'</b> left':'<b>'+cfg.base.toLocaleString('en-US')+'</b> target';for(const k of ['pick','mix','moves']){$(k+'N').textContent=data.boost[k];let el=document.querySelector('[data-boost="'+k+'"]');el.disabled=busy||finished||data.boost[k]<=0;el.classList.toggle('active',boostMode===k)}$('restart').disabled=busy;$('mapBtn').disabled=busy}
+function draw(drops=[],born=[]){const el=$('board'),frag=document.createDocumentFragment();for(let i=0;i<SIZE;i++){let b=board[i],cell=document.createElement('button');cell.className='tile'+(i===selected?' selected':'')+(ice[i]?' ice ice'+ice[i]:'')+(drops.includes(i)?' drop':'')+(born.includes(i)?' born':'')+(b?.p?' special special-'+b.p:'')+(b?' fruit-'+b.t:'');cell.dataset.i=i;cell.setAttribute('aria-label',b?names[b.t]+(b.p?' '+b.p:'')+(ice[i]?' frozen':''):'empty');if(b){const img=document.createElement('img');img.src=ART[b.t];img.alt='';cell.append(img);cell.style.setProperty('--juice',juices[b.t]);if(b.p==='color'){let p=document.createElement('span');p.className='prism';cell.append(p)}}frag.append(cell)}el.replaceChildren(frag);$('levelNo').textContent=level;$('score').textContent=score.toLocaleString('en-US');$('moves').textContent=moves;$('stars').innerHTML=starHTML(starCount(score));$('bar').style.width=Math.min(100,score/(cfg.base*2.5)*100)+'%';$('goal').innerHTML=cfg.kind==='ice'?'❄ <b>'+ice.filter(Boolean).length+'</b> left':cfg.kind==='collect'?'<img src="'+ART[cfg.fruit]+'"><b>'+Math.max(0,cfg.target-collected)+'</b> left':'<b>'+cfg.base.toLocaleString('en-US')+'</b> target';for(const k of ['pick','mix','moves']){$(k+'N').textContent=data.boost[k];let el=document.querySelector('[data-boost="'+k+'"]');el.disabled=busy||finished||data.boost[k]<=0;el.classList.toggle('active',boostMode===k)}$('restart').disabled=busy;$('mapBtn').disabled=busy}
 function addHit(set,fx,i,delay=0,kind='normal'){
  set.add(i);delay=Math.min(84,delay);const previous=fx.get(i);
  if(!previous||delay<previous.delay||(previous.kind==='normal'&&kind!=='normal'))fx.set(i,{delay,kind});
@@ -291,17 +341,32 @@ function juice(tile,kind,delay,t){
  }
  tile.append(layer);return duration;
 }
-function plan(runs,prefer){let groups=[];for(let r of runs){let group={cells:new Set(r.a),runs:[r]};for(let j=groups.length-1;j>=0;j--)if([...groups[j].cells].some(i=>group.cells.has(i))){for(let i of groups[j].cells)group.cells.add(i);group.runs.push(...groups[j].runs);groups.splice(j,1)}groups.push(group)}let hit=new Set(),make=new Map();for(let g of groups){for(let i of g.cells)hit.add(i);let long=g.runs.reduce((a,b)=>a.a.length>=b.a.length?a:b),cross=g.runs.some(r=>r.axis!==long.axis),p=long.a.length>=5?'color':cross?'bomb':long.a.length===4?long.axis:null;if(p){let c=prefer.find(i=>g.cells.has(i)&&!board[i].p)??[...g.cells].find(i=>!board[i].p);if(c!==undefined)make.set(c,{t:board[c].t,p})}}return{hit,make}}
+function plan(runs,prefer){let groups=[];for(let r of runs){let group={cells:new Set(r.a),runs:[r]};for(let j=groups.length-1;j>=0;j--)if([...groups[j].cells].some(i=>group.cells.has(i))){for(let i of groups[j].cells)group.cells.add(i);group.runs.push(...groups[j].runs);groups.splice(j,1)}groups.push(group)}let hit=new Set(),make=new Map();for(let g of groups){for(let i of g.cells)hit.add(i);let long=g.runs.reduce((a,b)=>a.a.length>=b.a.length?a:b),cross=g.runs.some(r=>r.axis!==long.axis),p=long.a.length>=5?'color':cross?'bomb':long.a.length===4?long.axis:null;if(p){let c=prefer.find(i=>g.cells.has(i)&&!board[i].p&&ice[i]<2)??[...g.cells].find(i=>!board[i].p&&ice[i]<2);if(c!==undefined)make.set(c,{t:board[c].t,p})}}return{hit,make}}
 async function clear(hit,make=new Map(),chain=1,fx=new Map(),triggered=new Set(),combo=false){
  expand(hit,fx,triggered);
  let maxDuration=0;
  if(data.haptics)setTimeout(()=>hapticPulse(combo?'combo':'burst'),115);
- for(const i of hit){const tile=$('board').children[i],effect=fx.get(i)||{delay:0,kind:'normal'};if(tile&&board[i]){const duration=juice(tile,effect.kind,effect.delay,board[i].t);maxDuration=Math.max(maxDuration,duration+effect.delay)}}
+ for(const i of hit){const tile=$('board').children[i],effect=fx.get(i)||{delay:0,kind:'normal'};if(tile&&board[i]){let duration;if(ice[i]>1){duration=FRUIT_FX[board[i].t].duration;tile.style.setProperty('--delay',effect.delay+'ms');tile.style.setProperty('--duration',duration+'ms');tile.classList.add('ice-crack')}else{duration=juice(tile,effect.kind,effect.delay,board[i].t)}maxDuration=Math.max(maxDuration,duration+effect.delay)}}
  await wait(maxDuration);
- let popped=0;for(const i of hit){if(!board[i])continue;popped++;score+=Math.round(30*(1+Math.min(5,chain-1)*.25));if(board[i].t===cfg.fruit)collected++;if(ice[i])ice[i]--;board[i]=null}
- const bornPieces=new Set(make.values());for(const [i,b] of make)board[i]=b;
+ let popped=0;for(const i of hit){
+  if(!board[i])continue;
+  score+=Math.round(30*(1+Math.min(5,chain-1)*.25));
+  if(ice[i]){ice[i]--;if(ice[i])continue}
+  popped++;if(board[i].t===cfg.fruit)collected++;board[i]=null
+ }
+ const bornPieces=new Set();for(const [i,b] of make)if(!ice[i]){board[i]=b;bornPieces.add(b)}
  const dropped=[];
- for(let x=0;x<N;x++){let dest=N-1;for(let y=N-1;y>=0;y--){const i=y*N+x;if(board[i]){const j=dest*N+x;if(j!==i){board[j]=board[i];board[i]=null;dropped.push(j)}dest--}}for(let y=dest;y>=0;y--){const i=y*N+x;board[i]=newFruit();dropped.push(i)}}
+ for(let x=0;x<N;x++){
+  let dest=N-1;
+  const fillSegment=stop=>{while(dest>stop){const i=dest*N+x;board[i]=newFruit();dropped.push(i);dest--}};
+  for(let y=N-1;y>=0;y--){
+   const i=y*N+x;
+   // Intact frozen berries are anchored. Gravity fills each segment around them.
+   if(ice[i]){fillSegment(y);dest=y-1;continue}
+   if(board[i]){const j=dest*N+x;if(j!==i){board[j]=board[i];board[i]=null;dropped.push(j)}dest--}
+  }
+  fillSegment(-1);
+ }
  const born=board.map((b,i)=>bornPieces.has(b)?i:-1).filter(i=>i>=0);
  draw(dropped,born);if(dropped.length)hapticPulse('fall');await wait(125);return popped;
 }
@@ -309,13 +374,13 @@ async function cascade(prefer=[],initial=null,fx=new Map(),triggered=new Set(),c
  let waves=0,popped=0,lastWord='';
  const reward=()=>{const word=praiseFor(popped,waves);if(word&&word!==lastWord){lastWord=word;showPraise(word)}};
  if(initial){popped+=await clear(initial,new Map(),++waves,fx,triggered,combo);prefer=[];reward()}
- for(let r=matches();r.length;r=matches()){let p=plan(r,prefer);popped+=await clear(p.hit,p.make,++waves);prefer=[];reward();if(waves>=45){fresh();draw();break}}
+ for(let r=matches();r.length;r=matches()){let p=plan(r,prefer);popped+=await clear(p.hit,p.make,++waves);prefer=[];reward();if(waves>=45){fresh(true);draw();break}}
  return popped;
 }
-async function finishTurn(){if(moves===0){finish();return}if(!canMove()){fresh();clearPraise();$('notice').textContent='Board reshuffled';}busy=false;draw()}
+async function finishTurn(){if(moves===0){finish();return}if(!canMove()){fresh(true);clearPraise();$('notice').textContent='Board reshuffled';}busy=false;draw()}
 function finish(){busy=false;finished=true;let win=objective(),stars=win?Math.max(1,starCount(score)):0,prior=data.best[level]||{stars:0,score:0};if(win){data.best[level]={stars:Math.max(prior.stars,stars),score:Math.max(prior.score,score)};data.unlocked=Math.max(data.unlocked,level+1);if(!prior.stars){data.boost.pick++;if(level%3===0)data.boost.mix++;if(level%5===0)data.boost.moves++}persist()}draw();$('resultTitle').textContent=win?'Level '+level:'Try again';$('resultStars').innerHTML=starHTML(stars);$('resultText').textContent=score.toLocaleString('en-US')+' points'+(win?' · Best: '+data.best[level].stars+'/5 stars':' · Goal not reached');$('nextLevel').hidden=!win;$('result').hidden=false}
 async function move(a,b){
- if(busy||finished||!adj(a,b))return;busy=true;selected=-1;boostMode='';swap(a,b);draw();hapticPulse('move');await wait(35);
+ if(busy||finished||!movablePair(a,b))return;busy=true;selected=-1;boostMode='';swap(a,b);draw();hapticPulse('move');await wait(35);
  const pa=board[a].p,pb=board[b].p,fx=new Map(),triggered=new Set();let hit=null,combo=false;
  if(pa||pb){
   hit=new Set([a,b]);
@@ -325,10 +390,10 @@ async function move(a,b){
  if(!hit&&!matches().length){swap(a,b);busy=false;draw();hapticPulse('return');return}
  moves--;await cascade([b,a],hit,fx,triggered,combo);await finishTurn();
 }
-async function tap(i){if(busy||finished)return;if(boostMode==='pick'){data.boost.pick--;persist();boostMode='';selected=-1;busy=true;hapticPulse('move');await cascade([],new Set([i]));await finishTurn();return}if(selected===i){selected=-1;draw();hapticPulse('select');return}if(selected>=0&&adj(selected,i)){await move(selected,i);return}selected=i;draw();hapticPulse('select')}
+async function tap(i){if(busy||finished)return;if(boostMode==='pick'){data.boost.pick--;persist();boostMode='';selected=-1;busy=true;hapticPulse('move');await cascade([],new Set([i]));await finishTurn();return}if(ice[i]){selected=-1;draw();return}if(selected===i){selected=-1;draw();hapticPulse('select');return}if(selected>=0&&adj(selected,i)){await move(selected,i);return}selected=i;draw();hapticPulse('select')}
 let pointer=null;$('board').addEventListener('pointerdown',e=>{let cell=e.target.closest('.tile');if(!cell||busy||finished)return;pointer={i:+cell.dataset.i,x:e.clientX,y:e.clientY,id:e.pointerId};e.preventDefault();$('board').setPointerCapture(e.pointerId)});$('board').addEventListener('pointerup',e=>{if(!pointer||pointer.id!==e.pointerId)return;let {i,x,y}=pointer;pointer=null;let dx=e.clientX-x,dy=e.clientY-y;if(Math.max(Math.abs(dx),Math.abs(dy))>13&&!boostMode){let j=Math.abs(dx)>Math.abs(dy)?i+Math.sign(dx):i+N*Math.sign(dy);if(j>=0&&j<SIZE&&adj(i,j))move(i,j)}else tap(i)});$('board').addEventListener('pointercancel',()=>pointer=null);
 $('board').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){let cell=e.target.closest('.tile');if(cell){e.preventDefault();tap(+cell.dataset.i)}}});
-$('boosters').addEventListener('click',async e=>{let k=e.target.closest('button')?.dataset.boost;if(!k||busy||finished||!data.boost[k])return;selected=-1;if(k==='pick'){boostMode=boostMode===k?'':k;draw();return}boostMode='';data.boost[k]--;persist();if(k==='mix'){fresh();hapticPulse('move')}else{moves+=5;hapticPulse('select')}draw()});
+$('boosters').addEventListener('click',async e=>{let k=e.target.closest('button')?.dataset.boost;if(!k||busy||finished||!data.boost[k])return;selected=-1;if(k==='pick'){boostMode=boostMode===k?'':k;draw();return}boostMode='';data.boost[k]--;persist();if(k==='mix'){fresh(true);hapticPulse('move')}else{moves+=5;hapticPulse('select')}draw()});
 function showPlay(){$('map').hidden=true;$('play').hidden=false;$('mapBtn').hidden=false}function showMap(){if(busy)return;$('result').hidden=true;$('play').hidden=true;$('map').hidden=false;$('mapBtn').hidden=true;page=Math.floor((level-1)/24);drawMap()}
 function drawMap(){
  const list=$('mapgrid');list.replaceChildren();
@@ -365,10 +430,11 @@ if('serviceWorker'in navigator){
    swRegistration=registration;checkForUpdate();
    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkForUpdate()});
  }).catch(()=>{});
- navigator.serviceWorker.addEventListener('controllerchange',()=>{$('version').textContent='Alpha 8.1 · Refresh'});
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{$('version').textContent='Alpha 9 · Refresh'});
 }
 
 </script></body></html>
+
 
 
 
