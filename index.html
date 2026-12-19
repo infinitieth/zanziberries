@@ -102,8 +102,18 @@
 #map .pager[hidden]{display:none}
 #resume{margin-top:14px}
 
+
+#notice{position:relative;min-height:26px;height:26px;display:flex;align-items:center;justify-content:center;line-height:1.2}
+#notice.praise{font:normal 20px Georgia,serif;color:#e7ca96;letter-spacing:.02em;animation:praise-in 150ms ease-out both}
+#notice.praise.perfect{color:#f2d396;text-shadow:0 0 9px #ebbb6d32}
+#notice.praise.incredible{font-size:22px;color:#ffe0a1;text-shadow:0 0 10px #ecc36950}
+@keyframes praise-in{from{opacity:.15;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+#haptics{padding:7px 9px;font-size:12px;white-space:nowrap}
+#haptics.enabled{border-color:#b89b65;color:#f1d498}
+@media(prefers-reduced-motion:reduce){#notice.praise{animation:none}}
+
 </style></head><body><main><header><h1>Zanziberries</h1><button class="quiet" id="mapBtn" aria-label="My levels and stars"><span class="nav-star" aria-hidden="true">★</span> My levels</button></header>
-<section id="play"><div id="hud"><div><div class="label">Level</div><div class="number" id="levelNo">1</div></div><div><div class="label">Score</div><div class="number" id="score">0</div></div><div><div class="label">Moves</div><div class="number" id="moves">25</div></div></div><div style="display:flex;align-items:center;justify-content:space-between;padding:4px 3px"><div id="stars" class="stars"></div><div id="goal" class="goal"></div></div><div class="progress"><span id="bar"></span></div><div id="board" role="grid" aria-label="Berry board"></div><div id="notice" class="notice" aria-live="polite"></div><div id="boosters"><button data-boost="pick">Pick · <span id="pickN"></span></button><button data-boost="mix">Mix · <span id="mixN"></span></button><button data-boost="moves">+5 moves · <span id="movesN"></span></button></div><div class="footer" style="margin-top:12px"><button class="quiet" id="restart">Restart</button><span>Match 3 · 5 stars</span></div></section>
+<section id="play"><div id="hud"><div><div class="label">Level</div><div class="number" id="levelNo">1</div></div><div><div class="label">Score</div><div class="number" id="score">0</div></div><div><div class="label">Moves</div><div class="number" id="moves">25</div></div></div><div style="display:flex;align-items:center;justify-content:space-between;padding:4px 3px"><div id="stars" class="stars"></div><div id="goal" class="goal"></div></div><div class="progress"><span id="bar"></span></div><div id="board" role="grid" aria-label="Berry board"></div><div id="notice" class="notice" aria-live="polite"></div><div id="boosters"><button data-boost="pick">Pick · <span id="pickN"></span></button><button data-boost="mix">Mix · <span id="mixN"></span></button><button data-boost="moves">+5 moves · <span id="movesN"></span></button></div><div class="footer" style="margin-top:12px"><button class="quiet" id="restart">Restart</button><button id="haptics" class="quiet" aria-pressed="false">Haptics: Off</button></div></section>
 <section id="map" hidden><div class="maphead"><h2>My levels</h2><span id="totalStars" class="stars"></span></div><div id="mapgrid" class="mapgrid"></div><div class="pager"><button class="quiet" id="prev">‹ Earlier</button><span id="pageNo"></span><button class="quiet" id="next">Later ›</button></div><button class="primary" id="resume">Back to game</button></section>
 </main><div id="result" class="overlay" hidden><div class="panel"><h2 id="resultTitle"></h2><div id="resultStars" class="stars"></div><p id="resultText"></p><button id="nextLevel" class="primary">Next level</button><button id="retry" class="primary">Play again</button><button id="resultMap" class="quiet">★ My levels</button></div></div>
 <script>
@@ -118,7 +128,50 @@ function matches(){const runs=[];for(let y=0;y<N;y++)for(let x=0;x<N;){let i=y*N
 function swap(a,b){[board[a],board[b]]=[board[b],board[a]]}
 function canMove(){for(let a=0;a<SIZE;a++)for(const b of [a+1,a+N])if(b<SIZE&&adj(a,b)){if(board[a]?.p||board[b]?.p)return true;swap(a,b);let ok=matches().length>0;swap(a,b);if(ok)return true}return false}
 function fresh(){do{board=[];for(let i=0;i<SIZE;i++){let t;do{t=rand(cfg.colors)}while((i%N>1&&type(i-1)===t&&type(i-2)===t)||(i>=2*N&&type(i-N)===t&&type(i-2*N)===t));board.push(fruit(t))}}while(!canMove())}
-function start(l){level=l;cfg=config(l);score=collected=0;moves=cfg.moves;selected=-1;busy=finished=false;boostMode='';ice=Array(SIZE).fill(0);let positions=Array.from({length:SIZE},(_,i)=>i);for(let k=0;k<cfg.ice;k++){let j=rand(positions.length);ice[positions.splice(j,1)[0]]=cfg.iceLayers}fresh();$('notice').textContent='';$('result').hidden=true;showPlay();draw()}
+function start(l){level=l;cfg=config(l);score=collected=0;moves=cfg.moves;selected=-1;busy=finished=false;boostMode='';ice=Array(SIZE).fill(0);let positions=Array.from({length:SIZE},(_,i)=>i);for(let k=0;k<cfg.ice;k++){let j=rand(positions.length);ice[positions.splice(j,1)[0]]=cfg.iceLayers}fresh();clearPraise();$('result').hidden=true;showPlay();draw()}
+function praiseFor(popped){
+ return popped>=22?'Incredible':popped>=14?'Perfect':popped>=8?'Very good':popped>=4?'Good':'';
+}
+let praiseTimer;
+function clearPraise(){
+ if(praiseTimer)clearTimeout(praiseTimer);
+ const el=$('notice');el.className='notice';el.textContent='';
+}
+function showPraise(popped){
+ const word=praiseFor(popped);if(!word)return;
+ clearPraise();const el=$('notice');el.className='notice praise '+word.toLowerCase().replace(' ','-');el.textContent=word;
+ praiseTimer=setTimeout(()=>{if(el.textContent===word)clearPraise()},1050);
+}
+const ua=navigator.userAgent||'';
+const hasVibration=typeof navigator.vibrate==='function';
+const appleTouch=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const switchProbe=document.createElement('input');
+const canTrySwitch=appleTouch&&('switch' in switchProbe);
+let tactileLabel;
+function updateHaptics(){
+ const button=$('haptics');
+ if(!hasVibration&&!canTrySwitch){button.textContent='Haptics unavailable';button.disabled=true;button.setAttribute('aria-pressed','false');return}
+ button.disabled=false;button.textContent='Haptics: '+(data.haptics?'On':'Off');
+ button.classList.toggle('enabled',!!data.haptics);button.setAttribute('aria-pressed',String(!!data.haptics));
+ button.setAttribute('title',canTrySwitch&&!hasVibration?'Experimental on iPhone; may not work on this iOS version':'Optional short vibration on each burst');
+}
+function hapticPulse(){
+ if(!data.haptics)return;
+ try{
+  if(hasVibration){navigator.vibrate(12);return}
+  if(!canTrySwitch)return;
+  // Optional best-effort WebKit switch feedback; newer iOS may suppress synthetic activation.
+  if(!tactileLabel){
+   tactileLabel=document.createElement('label');tactileLabel.setAttribute('aria-hidden','true');
+   tactileLabel.style.cssText='position:fixed;left:-100px;top:-100px;width:36px;height:24px;opacity:0;pointer-events:none;overflow:hidden';
+   const nativeSwitch=document.createElement('input');nativeSwitch.type='checkbox';nativeSwitch.setAttribute('switch','');nativeSwitch.tabIndex=-1;
+   tactileLabel.append(nativeSwitch);document.body.append(tactileLabel);
+  }
+  tactileLabel.click();
+ }catch{}
+}
+$('haptics').onclick=()=>{data.haptics=!data.haptics;persist();updateHaptics();if(data.haptics)hapticPulse()};
+updateHaptics();
 function starCount(s){let thresholds=[1,1.23,1.55,1.95,2.5];return thresholds.filter(v=>s>=cfg.base*v).length}
 function starHTML(n){return Array.from({length:5},(_,i)=>'<span class="'+(i<n?'filled':'')+'">'+(i<n?'★':'☆')+'</span>').join('')}
 function objective(){return cfg.kind==='ice'?ice.every(x=>!x):cfg.kind==='collect'?collected>=cfg.target:score>=cfg.base}
@@ -195,20 +248,22 @@ function plan(runs,prefer){let groups=[];for(let r of runs){let group={cells:new
 async function clear(hit,make=new Map(),chain=1,fx=new Map(),triggered=new Set()){
  expand(hit,fx,triggered);
  let maxDuration=0;
+ if(data.haptics)setTimeout(hapticPulse,115);
  for(const i of hit){const tile=$('board').children[i],effect=fx.get(i)||{delay:0,kind:'normal'};if(tile&&board[i]){const duration=juice(tile,effect.kind,effect.delay,board[i].t);maxDuration=Math.max(maxDuration,duration+effect.delay)}}
  await wait(maxDuration);
- for(const i of hit){if(!board[i])continue;score+=Math.round(30*(1+Math.min(5,chain-1)*.25));if(board[i].t===cfg.fruit)collected++;if(ice[i])ice[i]--;board[i]=null}
+ let popped=0;for(const i of hit){if(!board[i])continue;popped++;score+=Math.round(30*(1+Math.min(5,chain-1)*.25));if(board[i].t===cfg.fruit)collected++;if(ice[i])ice[i]--;board[i]=null}
  const bornPieces=new Set(make.values());for(const [i,b] of make)board[i]=b;
  const dropped=[];
  for(let x=0;x<N;x++){let dest=N-1;for(let y=N-1;y>=0;y--){const i=y*N+x;if(board[i]){const j=dest*N+x;if(j!==i){board[j]=board[i];board[i]=null;dropped.push(j)}dest--}}for(let y=dest;y>=0;y--){const i=y*N+x;board[i]=newFruit();dropped.push(i)}}
  const born=board.map((b,i)=>bornPieces.has(b)?i:-1).filter(i=>i>=0);
- draw(dropped,born);await wait(125);
+ draw(dropped,born);await wait(125);return popped;
 }
 async function cascade(prefer=[],initial=null,fx=new Map(),triggered=new Set()){
- let chain=1;if(initial){await clear(initial,new Map(),chain++,fx,triggered);prefer=[]}
- for(let r=matches();r.length;r=matches()){let p=plan(r,prefer);await clear(p.hit,p.make,chain++);prefer=[];if(chain>45){fresh();draw();break}}
+ let chain=1,popped=0;if(initial){popped+=await clear(initial,new Map(),chain++,fx,triggered);prefer=[]}
+ for(let r=matches();r.length;r=matches()){let p=plan(r,prefer);popped+=await clear(p.hit,p.make,chain++);prefer=[];if(chain>45){fresh();draw();break}}
+ return popped;
 }
-async function finishTurn(){if(moves===0){finish();return}if(!canMove()){fresh();$('notice').textContent='Board reshuffled';}busy=false;draw()}
+async function finishTurn(){if(moves===0){finish();return}if(!canMove()){fresh();clearPraise();$('notice').textContent='Board reshuffled';}busy=false;draw()}
 function finish(){busy=false;finished=true;let win=objective(),stars=win?Math.max(1,starCount(score)):0,prior=data.best[level]||{stars:0,score:0};if(win){data.best[level]={stars:Math.max(prior.stars,stars),score:Math.max(prior.score,score)};data.unlocked=Math.max(data.unlocked,level+1);if(!prior.stars){data.boost.pick++;if(level%3===0)data.boost.mix++;if(level%5===0)data.boost.moves++}persist()}draw();$('resultTitle').textContent=win?'Level '+level:'Try again';$('resultStars').innerHTML=starHTML(stars);$('resultText').textContent=score.toLocaleString('en-US')+' points'+(win?' · Best: '+data.best[level].stars+'/5 stars':' · Goal not reached');$('nextLevel').hidden=!win;$('result').hidden=false}
 async function move(a,b){
  if(busy||finished||!adj(a,b))return;busy=true;selected=-1;boostMode='';swap(a,b);draw();await wait(35);
@@ -222,7 +277,7 @@ async function move(a,b){
   }
  }
  if(!hit&&!matches().length){swap(a,b);busy=false;draw();return}
- moves--;await cascade([b,a],hit,fx,triggered);await finishTurn();
+ moves--;const popped=await cascade([b,a],hit,fx,triggered);showPraise(popped);await finishTurn();
 }
 async function tap(i){if(busy||finished)return;if(boostMode==='pick'){data.boost.pick--;persist();boostMode='';selected=-1;busy=true;await cascade([],new Set([i]));await finishTurn();return}if(selected===i){selected=-1;draw();return}if(selected>=0&&adj(selected,i)){await move(selected,i);return}selected=i;draw()}
 let pointer=null;$('board').addEventListener('pointerdown',e=>{let cell=e.target.closest('.tile');if(!cell||busy||finished)return;pointer={i:+cell.dataset.i,x:e.clientX,y:e.clientY,id:e.pointerId};e.preventDefault();$('board').setPointerCapture(e.pointerId)});$('board').addEventListener('pointerup',e=>{if(!pointer||pointer.id!==e.pointerId)return;let {i,x,y}=pointer;pointer=null;let dx=e.clientX-x,dy=e.clientY-y;if(Math.max(Math.abs(dx),Math.abs(dy))>13&&!boostMode){let j=Math.abs(dx)>Math.abs(dy)?i+Math.sign(dx):i+N*Math.sign(dy);if(j>=0&&j<SIZE&&adj(i,j))move(i,j)}else tap(i)});$('board').addEventListener('pointercancel',()=>pointer=null);
@@ -248,6 +303,7 @@ function drawMap(){
 $('mapBtn').onclick=showMap;$('resultMap').onclick=showMap;$('prev').onclick=()=>{if(page>0){page--;drawMap()}};$('next').onclick=()=>{if((page+1)*24<data.unlocked){page++;drawMap()}};$('resume').onclick=()=>{if(finished){start(level)}else showPlay()};$('restart').onclick=()=>{if(!busy)start(level)};$('nextLevel').onclick=()=>start(level+1);$('retry').onclick=()=>start(level);
 start(data.unlocked);if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></body></html>
+
 
 
 
