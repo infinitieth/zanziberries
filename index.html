@@ -112,8 +112,21 @@
 #haptics.enabled{border-color:#b89b65;color:#f1d498}
 @media(prefers-reduced-motion:reduce){#notice.praise{animation:none}}
 
+/* Alpha 6: legible, non-blocking cascade praise and board-local double berry splash. */
+#board-wrap{position:relative;isolation:isolate}
+#praise{position:absolute;top:5%;left:50%;transform:translateX(-50%);z-index:9;pointer-events:none;white-space:nowrap;font:600 23px Georgia,serif;color:#ffdfa3;text-shadow:0 2px 4px #000,0 0 9px #1d160d;padding:5px 14px;border-radius:20px;background:#191e17cc;opacity:0}
+#praise.active{animation:score-word 1350ms ease-out both}
+#praise.perfect,#praise.incredible{font-size:26px;color:#ffe6b6}
+@keyframes score-word{0%{opacity:0;transform:translate(-50%,6px) scale(.92)}12%,78%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-3px) scale(1)}}
+#comboFX{position:absolute;inset:1px;border-radius:9px;overflow:hidden;pointer-events:none;z-index:8}
+.combo-plush{position:absolute;width:30%;aspect-ratio:1;left:var(--x);top:var(--y);background:radial-gradient(ellipse at 48% 47%,var(--a) 0%,var(--b) 35%,transparent 72%);border-radius:42% 58% 72% 28%;animation:combo-pulp 410ms ease-out both}
+.combo-droplet{position:absolute;left:var(--x);top:var(--y);width:var(--w);aspect-ratio:1.4;border-radius:61% 39% 49% 51%;background:radial-gradient(ellipse at 30% 20%,#fffa,transparent 45%),var(--c);animation:combo-spray 440ms cubic-bezier(.17,.59,.37,1) both}
+@keyframes combo-pulp{0%,20%{opacity:0;transform:translate(-50%,-50%) scale(.10)}42%{opacity:.53;transform:translate(-50%,-50%) scale(.79)}75%{opacity:.24;transform:translate(-50%,-50%) scale(1.1,.76)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.2,.68)}}
+@keyframes combo-spray{0%,22%{opacity:0;transform:translate(-50%,-50%) scale(.2)}40%{opacity:.86}78%{opacity:.55}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--rot)) scale(.65)}}
+#version{font-size:10px;color:var(--dim)}
+@media(prefers-reduced-motion:reduce){#comboFX{display:none}#praise.active{animation:none;opacity:1}}
 </style></head><body><main><header><h1>Zanziberries</h1><button class="quiet" id="mapBtn" aria-label="My levels and stars"><span class="nav-star" aria-hidden="true">★</span> My levels</button></header>
-<section id="play"><div id="hud"><div><div class="label">Level</div><div class="number" id="levelNo">1</div></div><div><div class="label">Score</div><div class="number" id="score">0</div></div><div><div class="label">Moves</div><div class="number" id="moves">25</div></div></div><div style="display:flex;align-items:center;justify-content:space-between;padding:4px 3px"><div id="stars" class="stars"></div><div id="goal" class="goal"></div></div><div class="progress"><span id="bar"></span></div><div id="board" role="grid" aria-label="Berry board"></div><div id="notice" class="notice" aria-live="polite"></div><div id="boosters"><button data-boost="pick">Pick · <span id="pickN"></span></button><button data-boost="mix">Mix · <span id="mixN"></span></button><button data-boost="moves">+5 moves · <span id="movesN"></span></button></div><div class="footer" style="margin-top:12px"><button class="quiet" id="restart">Restart</button><button id="haptics" class="quiet" aria-pressed="false">Haptics: Off</button></div></section>
+<section id="play"><div id="hud"><div><div class="label">Level</div><div class="number" id="levelNo">1</div></div><div><div class="label">Score</div><div class="number" id="score">0</div></div><div><div class="label">Moves</div><div class="number" id="moves">25</div></div></div><div style="display:flex;align-items:center;justify-content:space-between;padding:4px 3px"><div id="stars" class="stars"></div><div id="goal" class="goal"></div></div><div class="progress"><span id="bar"></span></div><div id="board-wrap"><div id="board" role="grid" aria-label="Berry board"></div><div id="comboFX" aria-hidden="true"></div><div id="praise" aria-live="polite" aria-atomic="true"></div></div><div id="notice" class="notice" aria-live="polite"></div><div id="boosters"><button data-boost="pick">Pick · <span id="pickN"></span></button><button data-boost="mix">Mix · <span id="mixN"></span></button><button data-boost="moves">+5 moves · <span id="movesN"></span></button></div><div class="footer" style="margin-top:12px"><button class="quiet" id="restart">Restart</button><span id="version" title="Installed game version">Alpha 6</span><button id="haptics" class="quiet" aria-pressed="false">Haptics: Off</button></div></section>
 <section id="map" hidden><div class="maphead"><h2>My levels</h2><span id="totalStars" class="stars"></span></div><div id="mapgrid" class="mapgrid"></div><div class="pager"><button class="quiet" id="prev">‹ Earlier</button><span id="pageNo"></span><button class="quiet" id="next">Later ›</button></div><button class="primary" id="resume">Back to game</button></section>
 </main><div id="result" class="overlay" hidden><div class="panel"><h2 id="resultTitle"></h2><div id="resultStars" class="stars"></div><p id="resultText"></p><button id="nextLevel" class="primary">Next level</button><button id="retry" class="primary">Play again</button><button id="resultMap" class="quiet">★ My levels</button></div></div>
 <script>
@@ -129,18 +142,20 @@ function swap(a,b){[board[a],board[b]]=[board[b],board[a]]}
 function canMove(){for(let a=0;a<SIZE;a++)for(const b of [a+1,a+N])if(b<SIZE&&adj(a,b)){if(board[a]?.p||board[b]?.p)return true;swap(a,b);let ok=matches().length>0;swap(a,b);if(ok)return true}return false}
 function fresh(){do{board=[];for(let i=0;i<SIZE;i++){let t;do{t=rand(cfg.colors)}while((i%N>1&&type(i-1)===t&&type(i-2)===t)||(i>=2*N&&type(i-N)===t&&type(i-2*N)===t));board.push(fruit(t))}}while(!canMove())}
 function start(l){level=l;cfg=config(l);score=collected=0;moves=cfg.moves;selected=-1;busy=finished=false;boostMode='';ice=Array(SIZE).fill(0);let positions=Array.from({length:SIZE},(_,i)=>i);for(let k=0;k<cfg.ice;k++){let j=rand(positions.length);ice[positions.splice(j,1)[0]]=cfg.iceLayers}fresh();clearPraise();$('result').hidden=true;showPlay();draw()}
-function praiseFor(popped){
- return popped>=22?'Incredible':popped>=14?'Perfect':popped>=8?'Very good':popped>=4?'Good':'';
+function praiseFor(popped,waves=1){
+ return popped>=17||(waves>=4&&popped>=12)?'Incredible':popped>=11||(waves>=3&&popped>=9)?'Perfect':popped>=7||(waves>=2&&popped>=6)?'Very good':popped>=4?'Good':'';
 }
 let praiseTimer;
 function clearPraise(){
  if(praiseTimer)clearTimeout(praiseTimer);
- const el=$('notice');el.className='notice';el.textContent='';
+ const el=$('praise');el.className='';el.textContent='';
+ $('notice').textContent='';
 }
-function showPraise(popped){
- const word=praiseFor(popped);if(!word)return;
- clearPraise();const el=$('notice');el.className='notice praise '+word.toLowerCase().replace(' ','-');el.textContent=word;
- praiseTimer=setTimeout(()=>{if(el.textContent===word)clearPraise()},1050);
+function showPraise(word){
+ if(!word)return;
+ clearPraise();const el=$('praise');void el.offsetWidth;el.textContent=word;el.className='active '+word.toLowerCase().replace(' ','-');
+ hapticPulse(word);
+ praiseTimer=setTimeout(()=>{if(el.textContent===word)clearPraise()},1350);
 }
 const ua=navigator.userAgent||'';
 const hasVibration=typeof navigator.vibrate==='function';
@@ -148,17 +163,19 @@ const appleTouch=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&
 const switchProbe=document.createElement('input');
 const canTrySwitch=appleTouch&&('switch' in switchProbe);
 let tactileLabel;
+if(data.haptics===undefined)data.haptics=hasVibration||canTrySwitch;
 function updateHaptics(){
  const button=$('haptics');
  if(!hasVibration&&!canTrySwitch){button.textContent='Haptics unavailable';button.disabled=true;button.setAttribute('aria-pressed','false');return}
  button.disabled=false;button.textContent='Haptics: '+(data.haptics?'On':'Off');
  button.classList.toggle('enabled',!!data.haptics);button.setAttribute('aria-pressed',String(!!data.haptics));
- button.setAttribute('title',canTrySwitch&&!hasVibration?'Experimental on iPhone; may not work on this iOS version':'Optional short vibration on each burst');
+ button.setAttribute('title',canTrySwitch&&!hasVibration?'Experimental on iPhone; may not work on this iOS version':'Optional tactile feedback on moves, falls, bursts and cascades');
 }
-function hapticPulse(){
+const PULSES={select:6,move:9,return:5,fall:5,burst:12,combo:34,Good:16,'Very good':21,Perfect:28,Incredible:[24,18,38],toggle:12};
+function hapticPulse(kind='burst'){
  if(!data.haptics)return;
  try{
-  if(hasVibration){navigator.vibrate(12);return}
+  if(hasVibration){navigator.vibrate(PULSES[kind]??12);return}
   if(!canTrySwitch)return;
   // Optional best-effort WebKit switch feedback; newer iOS may suppress synthetic activation.
   if(!tactileLabel){
@@ -170,7 +187,7 @@ function hapticPulse(){
   tactileLabel.click();
  }catch{}
 }
-$('haptics').onclick=()=>{data.haptics=!data.haptics;persist();updateHaptics();if(data.haptics)hapticPulse()};
+$('haptics').onclick=()=>{data.haptics=!data.haptics;persist();updateHaptics();if(data.haptics)hapticPulse('toggle');else if(hasVibration)navigator.vibrate(0)};
 updateHaptics();
 function starCount(s){let thresholds=[1,1.23,1.55,1.95,2.5];return thresholds.filter(v=>s>=cfg.base*v).length}
 function starHTML(n){return Array.from({length:5},(_,i)=>'<span class="'+(i<n?'filled':'')+'">'+(i<n?'★':'☆')+'</span>').join('')}
@@ -188,6 +205,39 @@ function blast(set,i,p,target,fx=new Map()){
  if(p==='v')for(let j=0;j<N;j++)add(j*N+x,Math.abs(j-y)*12);
  if(p==='bomb')for(let yy=Math.max(0,y-1);yy<=Math.min(N-1,y+1);yy++)for(let xx=Math.max(0,x-1);xx<=Math.min(N-1,x+1);xx++)add(yy*N+xx,(Math.abs(yy-y)+Math.abs(xx-x))*17);
  if(p==='color')for(let j=0;j<SIZE;j++)if(board[j]?.t===(target??board[i]?.t))add(j,Math.round((Math.abs(Math.floor(j/N)-y)+Math.abs(j%N-x))*6));
+}
+function doubleBlast(set,fx,a,b){
+ const pa=board[a].p,pb=board[b].p,y=Math.floor(b/N),x=b%N;
+ const add=(i,kind='bomb')=>addHit(set,fx,i,(Math.abs(Math.floor(i/N)-y)+Math.abs(i%N-x))*8,kind);
+ add(a);add(b);
+ if(pa==='color'&&pb==='color'){
+  for(let i=0;i<SIZE;i++)add(i,'color');
+ }else if(pa==='color'||pb==='color'){
+  const other=pa==='color'?b:a,p=board[other].p,t=board[other].t;
+  for(let i=0;i<SIZE;i++)if(board[i]?.t===t){add(i,'color');blast(set,i,p==='bomb'?'bomb':((Math.floor(i/N)+i%N)%2?'v':'h'),undefined,fx)}
+ }else if(pa==='bomb'&&pb==='bomb'){
+  for(let yy=Math.max(0,y-2);yy<=Math.min(N-1,y+2);yy++)for(let xx=Math.max(0,x-2);xx<=Math.min(N-1,x+2);xx++)add(yy*N+xx);
+ }else if(pa==='bomb'||pb==='bomb'){
+  for(let i=0;i<SIZE;i++)if(Math.abs(Math.floor(i/N)-y)<=1||Math.abs(i%N-x)<=1)add(i);
+ }else{
+  blast(set,a,pa,undefined,fx);blast(set,b,pb,undefined,fx);
+  blast(set,b,'h',undefined,fx);blast(set,b,'v',undefined,fx);
+ }
+}
+let comboTimer;
+function comboSplash(i,t1,t2){
+ const layer=$('comboFX');if(comboTimer)clearTimeout(comboTimer);layer.replaceChildren();
+ const x=((i%N+.5)/N*100)+'%',y=((Math.floor(i/N)+.5)/N*100)+'%';
+ const center=el=>{el.style.setProperty('--x',x);el.style.setProperty('--y',y)};
+ const pulp=document.createElement('span');pulp.className='combo-plush';center(pulp);pulp.style.setProperty('--a',juices[t1]);pulp.style.setProperty('--b',juices[t2]);layer.append(pulp);
+ const cell=$('board').children[i]?.clientWidth||44;
+ for(let k=0;k<12;k++){
+  const d=document.createElement('span');d.className='combo-droplet';center(d);
+  const angle=k/12*Math.PI*2+.21;const dist=cell*(.74+(k%4)*.22);
+  d.style.setProperty('--dx',(Math.cos(angle)*dist)+'px');d.style.setProperty('--dy',(Math.sin(angle)*dist)+'px');d.style.setProperty('--rot',(k*71%360)+'deg');
+  d.style.setProperty('--w',(2.1+(k%3)*.65)+'%');d.style.setProperty('--c',juices[k%2?t1:t2]);layer.append(d);
+ }
+ comboTimer=setTimeout(()=>layer.replaceChildren(),450);
 }
 function expand(set,fx,triggered=new Set()){
  for(const i of set){if(triggered.has(i))continue;triggered.add(i);const p=board[i]?.p;if(p)blast(set,i,p,undefined,fx)}
@@ -245,10 +295,10 @@ function juice(tile,kind,delay,t){
  tile.append(layer);return duration;
 }
 function plan(runs,prefer){let groups=[];for(let r of runs){let group={cells:new Set(r.a),runs:[r]};for(let j=groups.length-1;j>=0;j--)if([...groups[j].cells].some(i=>group.cells.has(i))){for(let i of groups[j].cells)group.cells.add(i);group.runs.push(...groups[j].runs);groups.splice(j,1)}groups.push(group)}let hit=new Set(),make=new Map();for(let g of groups){for(let i of g.cells)hit.add(i);let long=g.runs.reduce((a,b)=>a.a.length>=b.a.length?a:b),cross=g.runs.some(r=>r.axis!==long.axis),p=long.a.length>=5?'color':cross?'bomb':long.a.length===4?long.axis:null;if(p){let c=prefer.find(i=>g.cells.has(i)&&!board[i].p)??[...g.cells].find(i=>!board[i].p);if(c!==undefined)make.set(c,{t:board[c].t,p})}}return{hit,make}}
-async function clear(hit,make=new Map(),chain=1,fx=new Map(),triggered=new Set()){
+async function clear(hit,make=new Map(),chain=1,fx=new Map(),triggered=new Set(),combo=false){
  expand(hit,fx,triggered);
  let maxDuration=0;
- if(data.haptics)setTimeout(hapticPulse,115);
+ if(data.haptics)setTimeout(()=>hapticPulse(combo?'combo':'burst'),115);
  for(const i of hit){const tile=$('board').children[i],effect=fx.get(i)||{delay:0,kind:'normal'};if(tile&&board[i]){const duration=juice(tile,effect.kind,effect.delay,board[i].t);maxDuration=Math.max(maxDuration,duration+effect.delay)}}
  await wait(maxDuration);
  let popped=0;for(const i of hit){if(!board[i])continue;popped++;score+=Math.round(30*(1+Math.min(5,chain-1)*.25));if(board[i].t===cfg.fruit)collected++;if(ice[i])ice[i]--;board[i]=null}
@@ -256,33 +306,32 @@ async function clear(hit,make=new Map(),chain=1,fx=new Map(),triggered=new Set()
  const dropped=[];
  for(let x=0;x<N;x++){let dest=N-1;for(let y=N-1;y>=0;y--){const i=y*N+x;if(board[i]){const j=dest*N+x;if(j!==i){board[j]=board[i];board[i]=null;dropped.push(j)}dest--}}for(let y=dest;y>=0;y--){const i=y*N+x;board[i]=newFruit();dropped.push(i)}}
  const born=board.map((b,i)=>bornPieces.has(b)?i:-1).filter(i=>i>=0);
- draw(dropped,born);await wait(125);return popped;
+ draw(dropped,born);if(dropped.length)hapticPulse('fall');await wait(125);return popped;
 }
-async function cascade(prefer=[],initial=null,fx=new Map(),triggered=new Set()){
- let chain=1,popped=0;if(initial){popped+=await clear(initial,new Map(),chain++,fx,triggered);prefer=[]}
- for(let r=matches();r.length;r=matches()){let p=plan(r,prefer);popped+=await clear(p.hit,p.make,chain++);prefer=[];if(chain>45){fresh();draw();break}}
+async function cascade(prefer=[],initial=null,fx=new Map(),triggered=new Set(),combo=false){
+ let waves=0,popped=0,lastWord='';
+ const reward=()=>{const word=praiseFor(popped,waves);if(word&&word!==lastWord){lastWord=word;showPraise(word)}};
+ if(initial){popped+=await clear(initial,new Map(),++waves,fx,triggered,combo);prefer=[];reward()}
+ for(let r=matches();r.length;r=matches()){let p=plan(r,prefer);popped+=await clear(p.hit,p.make,++waves);prefer=[];reward();if(waves>=45){fresh();draw();break}}
  return popped;
 }
 async function finishTurn(){if(moves===0){finish();return}if(!canMove()){fresh();clearPraise();$('notice').textContent='Board reshuffled';}busy=false;draw()}
 function finish(){busy=false;finished=true;let win=objective(),stars=win?Math.max(1,starCount(score)):0,prior=data.best[level]||{stars:0,score:0};if(win){data.best[level]={stars:Math.max(prior.stars,stars),score:Math.max(prior.score,score)};data.unlocked=Math.max(data.unlocked,level+1);if(!prior.stars){data.boost.pick++;if(level%3===0)data.boost.mix++;if(level%5===0)data.boost.moves++}persist()}draw();$('resultTitle').textContent=win?'Level '+level:'Try again';$('resultStars').innerHTML=starHTML(stars);$('resultText').textContent=score.toLocaleString('en-US')+' points'+(win?' · Best: '+data.best[level].stars+'/5 stars':' · Goal not reached');$('nextLevel').hidden=!win;$('result').hidden=false}
 async function move(a,b){
- if(busy||finished||!adj(a,b))return;busy=true;selected=-1;boostMode='';swap(a,b);draw();await wait(35);
- const pa=board[a].p,pb=board[b].p,fx=new Map(),triggered=new Set();let hit=null;
+ if(busy||finished||!adj(a,b))return;busy=true;selected=-1;boostMode='';clearPraise();swap(a,b);draw();hapticPulse('move');await wait(35);
+ const pa=board[a].p,pb=board[b].p,fx=new Map(),triggered=new Set();let hit=null,combo=false;
  if(pa||pb){
-  hit=new Set([a,b]);if(pa){triggered.add(a);blast(hit,a,pa,board[b].t,fx)}if(pb){triggered.add(b);blast(hit,b,pb,board[a].t,fx)}
-  if(pa&&pb){
-   if(pa==='color'&&pb==='color'){for(let i=0;i<SIZE;i++)addHit(hit,fx,i,Math.abs(Math.floor(i/N)-Math.floor(a/N))*8,'color')}
-   else if(pa==='bomb'||pb==='bomb'){blast(hit,a,'bomb',undefined,fx);blast(hit,b,'bomb',undefined,fx)}
-   else if(pa!=='color'&&pb!=='color'){blast(hit,a,'h',undefined,fx);blast(hit,b,'v',undefined,fx)}
-  }
+  hit=new Set([a,b]);
+  if(pa&&pb){combo=true;triggered.add(a);triggered.add(b);doubleBlast(hit,fx,a,b);comboSplash(b,board[a].t,board[b].t)}
+  else{if(pa){triggered.add(a);blast(hit,a,pa,board[b].t,fx)}if(pb){triggered.add(b);blast(hit,b,pb,board[a].t,fx)}}
  }
- if(!hit&&!matches().length){swap(a,b);busy=false;draw();return}
- moves--;const popped=await cascade([b,a],hit,fx,triggered);showPraise(popped);await finishTurn();
+ if(!hit&&!matches().length){swap(a,b);busy=false;draw();hapticPulse('return');return}
+ moves--;await cascade([b,a],hit,fx,triggered,combo);await finishTurn();
 }
-async function tap(i){if(busy||finished)return;if(boostMode==='pick'){data.boost.pick--;persist();boostMode='';selected=-1;busy=true;await cascade([],new Set([i]));await finishTurn();return}if(selected===i){selected=-1;draw();return}if(selected>=0&&adj(selected,i)){await move(selected,i);return}selected=i;draw()}
+async function tap(i){if(busy||finished)return;if(boostMode==='pick'){data.boost.pick--;persist();boostMode='';selected=-1;busy=true;clearPraise();hapticPulse('move');await cascade([],new Set([i]));await finishTurn();return}if(selected===i){selected=-1;draw();hapticPulse('select');return}if(selected>=0&&adj(selected,i)){await move(selected,i);return}selected=i;draw();hapticPulse('select')}
 let pointer=null;$('board').addEventListener('pointerdown',e=>{let cell=e.target.closest('.tile');if(!cell||busy||finished)return;pointer={i:+cell.dataset.i,x:e.clientX,y:e.clientY,id:e.pointerId};e.preventDefault();$('board').setPointerCapture(e.pointerId)});$('board').addEventListener('pointerup',e=>{if(!pointer||pointer.id!==e.pointerId)return;let {i,x,y}=pointer;pointer=null;let dx=e.clientX-x,dy=e.clientY-y;if(Math.max(Math.abs(dx),Math.abs(dy))>13&&!boostMode){let j=Math.abs(dx)>Math.abs(dy)?i+Math.sign(dx):i+N*Math.sign(dy);if(j>=0&&j<SIZE&&adj(i,j))move(i,j)}else tap(i)});$('board').addEventListener('pointercancel',()=>pointer=null);
 $('board').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){let cell=e.target.closest('.tile');if(cell){e.preventDefault();tap(+cell.dataset.i)}}});
-$('boosters').addEventListener('click',async e=>{let k=e.target.closest('button')?.dataset.boost;if(!k||busy||finished||!data.boost[k])return;selected=-1;if(k==='pick'){boostMode=boostMode===k?'':k;draw();return}boostMode='';data.boost[k]--;persist();if(k==='mix')fresh();else moves+=5;draw()});
+$('boosters').addEventListener('click',async e=>{let k=e.target.closest('button')?.dataset.boost;if(!k||busy||finished||!data.boost[k])return;selected=-1;if(k==='pick'){boostMode=boostMode===k?'':k;draw();return}boostMode='';data.boost[k]--;persist();if(k==='mix'){fresh();hapticPulse('move')}else{moves+=5;hapticPulse('select')}draw()});
 function showPlay(){$('map').hidden=true;$('play').hidden=false;$('mapBtn').hidden=false}function showMap(){if(busy)return;$('result').hidden=true;$('play').hidden=true;$('map').hidden=false;$('mapBtn').hidden=true;page=Math.floor((level-1)/24);drawMap()}
 function drawMap(){
  const list=$('mapgrid');list.replaceChildren();
@@ -303,6 +352,7 @@ function drawMap(){
 $('mapBtn').onclick=showMap;$('resultMap').onclick=showMap;$('prev').onclick=()=>{if(page>0){page--;drawMap()}};$('next').onclick=()=>{if((page+1)*24<data.unlocked){page++;drawMap()}};$('resume').onclick=()=>{if(finished){start(level)}else showPlay()};$('restart').onclick=()=>{if(!busy)start(level)};$('nextLevel').onclick=()=>start(level+1);$('retry').onclick=()=>start(level);
 start(data.unlocked);if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></body></html>
+
 
 
 
