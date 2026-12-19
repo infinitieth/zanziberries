@@ -11,16 +11,7 @@
 .tile.special-v img{transform:scale(1.05,1.20)}
 .tile.special-bomb img{transform:scale(1.22);filter:saturate(1.40) brightness(1.18)}
 .tile.special-color img{transform:scale(1.26);filter:saturate(1.55) brightness(1.18)}
-.tile.special-h{box-shadow:inset 0 3px 0 #f5cb89,inset 0 -3px 0 #f5cb89}
-.tile.special-v{box-shadow:inset 3px 0 0 #f5cb89,inset -3px 0 0 #f5cb89}
-.tile.special-bomb{border:2px solid #ffb36a;box-shadow:inset 0 0 12px #ff8629a0}
-.tile.special-color{border:2px solid #f5e9be;box-shadow:inset 0 0 10px #e8cae5}
-.tile.special-color .prism{position:absolute;inset:0;z-index:1;background:conic-gradient(from 30deg,#ffdb6155,#c467de55,#75c9e055,#cde46a55,#ffdb6155);mix-blend-mode:screen;pointer-events:none}
-.tile.special-h:after,.tile.special-v:after{content:"";position:absolute;pointer-events:none;inset:0;border-radius:7px;z-index:1}
-.tile.special-h:after{background:linear-gradient(0deg,#ffdc9288,transparent 18%,transparent 82%,#ffdc9288)}
-.tile.special-v:after{background:linear-gradient(90deg,#ffdc9288,transparent 18%,transparent 82%,#ffdc9288)}
-.tile.ice.special:after{border:2px solid #a7d9ecbb;background:linear-gradient(130deg,#b6e8ff42,transparent 52%,#b6e8ff30)}
-.tile.ice2.special:after{border:3px solid #c6f1ffbb;background:linear-gradient(130deg,#b6e8ff75,transparent 40%,#a7d9ec66)}
+.tile.special-color .prism{position:absolute;inset:13%;z-index:1;border-radius:50%;background:radial-gradient(ellipse at 35% 27%,#ffeebd60,transparent 48%),radial-gradient(ellipse at 75% 67%,#ab9fff48,transparent 54%);mix-blend-mode:screen;pointer-events:none;opacity:.53}
 .tile.pop img{animation:juicy-pop 135ms cubic-bezier(.25,.1,.45,1) var(--delay,0ms) both}
 .tile.pop:before{content:none}
 .tile.pop .prism{animation:prism-away 135ms linear var(--delay,0ms) both}
@@ -41,11 +32,11 @@
 
 
 /* Alpha 3: give the fruit time to burst and its own skin, pulp and juice. */
-.tile.special img{transform:scale(1.21)}
-.tile.special-h img{transform:scale(1.25,1.10)}
-.tile.special-v img{transform:scale(1.10,1.25)}
-.tile.special-bomb img{transform:scale(1.27)}
-.tile.special-color img{transform:scale(1.31)}
+.tile.special img{transform:scale(1.25)}
+.tile.special-h img{transform:scale(1.29,1.14)}
+.tile.special-v img{transform:scale(1.14,1.29)}
+.tile.special-bomb img{transform:scale(1.31)}
+.tile.special-color img{transform:scale(1.35)}
 .tile.pop img{animation:fruit-pop var(--duration,320ms) cubic-bezier(.25,.1,.42,1) var(--delay,0ms) both}
 .tile.pop .prism{animation:prism-away var(--duration,320ms) linear var(--delay,0ms) both}
 .tile.pop.fruit-0 img,.tile.pop.fruit-5 img{animation-name:cluster-pop}
@@ -114,19 +105,24 @@
 
 /* Alpha 6: legible, non-blocking cascade praise and board-local double berry splash. */
 #board-wrap{position:relative;isolation:isolate}
-#praise{position:absolute;top:5%;left:50%;transform:translateX(-50%);z-index:9;pointer-events:none;white-space:nowrap;font:600 23px Georgia,serif;color:#ffdfa3;text-shadow:0 2px 4px #000,0 0 9px #1d160d;padding:5px 14px;border-radius:20px;background:#191e17cc;opacity:0}
-#praise.active{animation:score-word 1350ms ease-out both}
-#praise.perfect,#praise.incredible{font-size:26px;color:#ffe6b6}
-@keyframes score-word{0%{opacity:0;transform:translate(-50%,6px) scale(.92)}12%,78%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-3px) scale(1)}}
+/* Alpha 7: rewards linger independently of play, with a restrained visual pulse. */
+#praise{--praise-time:2400ms;position:absolute;top:19%;left:50%;transform:translateX(-50%);z-index:9;pointer-events:none;white-space:nowrap;font:600 clamp(25px,7vw,34px)/1.12 Georgia,serif;color:#ffdfa3;text-shadow:0 2px 5px #000,0 0 12px #201509;padding:7px 20px;border-radius:24px;background:#19201bd9;opacity:0;isolation:isolate}
+#praise.active{animation:score-word var(--praise-time) ease-out both}
+#praise.ok{font-size:clamp(21px,5.6vw,26px);color:#dfd5bf;background:#19201bb8;padding:6px 17px}
+#praise.very-good{color:#ffe6b6}
+#praise.perfect,#praise.incredible{font-size:clamp(28px,8vw,39px);color:#fff0c9;text-shadow:0 2px 5px #000,0 0 15px #edb967}
+#praise.perfect:before,#praise.incredible:before{content:"";position:absolute;inset:-13px -24px;z-index:-1;border-radius:50%;background:radial-gradient(ellipse,#e8b76963,transparent 66%);animation:praise-glint 700ms ease-out both;pointer-events:none}
+@keyframes score-word{0%{opacity:0;transform:translate(-50%,7px) scale(.86)}9%{opacity:1;transform:translate(-50%,0) scale(1.06)}16%,86%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-4px) scale(1)}}
+@keyframes praise-glint{0%{opacity:0;transform:scale(.6)}32%{opacity:.95;transform:scale(1.07)}100%{opacity:0;transform:scale(1.24)}}
 #comboFX{position:absolute;inset:1px;border-radius:9px;overflow:hidden;pointer-events:none;z-index:8}
 .combo-plush{position:absolute;width:30%;aspect-ratio:1;left:var(--x);top:var(--y);background:radial-gradient(ellipse at 48% 47%,var(--a) 0%,var(--b) 35%,transparent 72%);border-radius:42% 58% 72% 28%;animation:combo-pulp 410ms ease-out both}
 .combo-droplet{position:absolute;left:var(--x);top:var(--y);width:var(--w);aspect-ratio:1.4;border-radius:61% 39% 49% 51%;background:radial-gradient(ellipse at 30% 20%,#fffa,transparent 45%),var(--c);animation:combo-spray 440ms cubic-bezier(.17,.59,.37,1) both}
 @keyframes combo-pulp{0%,20%{opacity:0;transform:translate(-50%,-50%) scale(.10)}42%{opacity:.53;transform:translate(-50%,-50%) scale(.79)}75%{opacity:.24;transform:translate(-50%,-50%) scale(1.1,.76)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.2,.68)}}
 @keyframes combo-spray{0%,22%{opacity:0;transform:translate(-50%,-50%) scale(.2)}40%{opacity:.86}78%{opacity:.55}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--rot)) scale(.65)}}
 #version{font-size:10px;color:var(--dim)}
-@media(prefers-reduced-motion:reduce){#comboFX{display:none}#praise.active{animation:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){#comboFX{display:none}#praise.active{animation:none;opacity:1}#praise:before{animation:none;opacity:0}}
 </style></head><body><main><header><h1>Zanziberries</h1><button class="quiet" id="mapBtn" aria-label="My levels and stars"><span class="nav-star" aria-hidden="true">★</span> My levels</button></header>
-<section id="play"><div id="hud"><div><div class="label">Level</div><div class="number" id="levelNo">1</div></div><div><div class="label">Score</div><div class="number" id="score">0</div></div><div><div class="label">Moves</div><div class="number" id="moves">25</div></div></div><div style="display:flex;align-items:center;justify-content:space-between;padding:4px 3px"><div id="stars" class="stars"></div><div id="goal" class="goal"></div></div><div class="progress"><span id="bar"></span></div><div id="board-wrap"><div id="board" role="grid" aria-label="Berry board"></div><div id="comboFX" aria-hidden="true"></div><div id="praise" aria-live="polite" aria-atomic="true"></div></div><div id="notice" class="notice" aria-live="polite"></div><div id="boosters"><button data-boost="pick">Pick · <span id="pickN"></span></button><button data-boost="mix">Mix · <span id="mixN"></span></button><button data-boost="moves">+5 moves · <span id="movesN"></span></button></div><div class="footer" style="margin-top:12px"><button class="quiet" id="restart">Restart</button><span id="version" title="Installed game version">Alpha 6</span><button id="haptics" class="quiet" aria-pressed="false">Haptics: Off</button></div></section>
+<section id="play"><div id="hud"><div><div class="label">Level</div><div class="number" id="levelNo">1</div></div><div><div class="label">Score</div><div class="number" id="score">0</div></div><div><div class="label">Moves</div><div class="number" id="moves">25</div></div></div><div style="display:flex;align-items:center;justify-content:space-between;padding:4px 3px"><div id="stars" class="stars"></div><div id="goal" class="goal"></div></div><div class="progress"><span id="bar"></span></div><div id="board-wrap"><div id="board" role="grid" aria-label="Berry board"></div><div id="comboFX" aria-hidden="true"></div><div id="praise" aria-live="polite" aria-atomic="true"></div></div><div id="notice" class="notice" aria-live="polite"></div><div id="boosters"><button data-boost="pick">Pick · <span id="pickN"></span></button><button data-boost="mix">Mix · <span id="mixN"></span></button><button data-boost="moves">+5 moves · <span id="movesN"></span></button></div><div class="footer" style="margin-top:12px"><button class="quiet" id="restart">Restart</button><span id="version" title="Installed game version">Alpha 7</span><button id="haptics" class="quiet" aria-pressed="false">Haptics: Off</button></div></section>
 <section id="map" hidden><div class="maphead"><h2>My levels</h2><span id="totalStars" class="stars"></span></div><div id="mapgrid" class="mapgrid"></div><div class="pager"><button class="quiet" id="prev">‹ Earlier</button><span id="pageNo"></span><button class="quiet" id="next">Later ›</button></div><button class="primary" id="resume">Back to game</button></section>
 </main><div id="result" class="overlay" hidden><div class="panel"><h2 id="resultTitle"></h2><div id="resultStars" class="stars"></div><p id="resultText"></p><button id="nextLevel" class="primary">Next level</button><button id="retry" class="primary">Play again</button><button id="resultMap" class="quiet">★ My levels</button></div></div>
 <script>
@@ -143,7 +139,7 @@ function canMove(){for(let a=0;a<SIZE;a++)for(const b of [a+1,a+N])if(b<SIZE&&ad
 function fresh(){do{board=[];for(let i=0;i<SIZE;i++){let t;do{t=rand(cfg.colors)}while((i%N>1&&type(i-1)===t&&type(i-2)===t)||(i>=2*N&&type(i-N)===t&&type(i-2*N)===t));board.push(fruit(t))}}while(!canMove())}
 function start(l){level=l;cfg=config(l);score=collected=0;moves=cfg.moves;selected=-1;busy=finished=false;boostMode='';ice=Array(SIZE).fill(0);let positions=Array.from({length:SIZE},(_,i)=>i);for(let k=0;k<cfg.ice;k++){let j=rand(positions.length);ice[positions.splice(j,1)[0]]=cfg.iceLayers}fresh();clearPraise();$('result').hidden=true;showPlay();draw()}
 function praiseFor(popped,waves=1){
- return popped>=17||(waves>=4&&popped>=12)?'Incredible':popped>=11||(waves>=3&&popped>=9)?'Perfect':popped>=7||(waves>=2&&popped>=6)?'Very good':popped>=4?'Good':'';
+ return popped>=23||(waves>=5&&popped>=18)?'Incredible':popped>=16||(waves>=4&&popped>=13)?'Perfect':popped>=11||(waves>=3&&popped>=10)?'Very good':popped>=7?'Good':popped>=4?'OK':'';
 }
 let praiseTimer;
 function clearPraise(){
@@ -153,9 +149,10 @@ function clearPraise(){
 }
 function showPraise(word){
  if(!word)return;
- clearPraise();const el=$('praise');void el.offsetWidth;el.textContent=word;el.className='active '+word.toLowerCase().replace(' ','-');
- hapticPulse(word);
- praiseTimer=setTimeout(()=>{if(el.textContent===word)clearPraise()},1350);
+ clearPraise();const el=$('praise');const duration=word==='OK'?1850:word==='Incredible'?2850:word==='Perfect'?2650:2400;
+ el.style.setProperty('--praise-time',duration+'ms');void el.offsetWidth;el.textContent=word;el.className='active '+word.toLowerCase().replace(' ','-');
+ if(word!=='OK')hapticPulse(word);
+ praiseTimer=setTimeout(()=>{if(el.textContent===word)clearPraise()},duration);
 }
 const ua=navigator.userAgent||'';
 const hasVibration=typeof navigator.vibrate==='function';
@@ -318,7 +315,7 @@ async function cascade(prefer=[],initial=null,fx=new Map(),triggered=new Set(),c
 async function finishTurn(){if(moves===0){finish();return}if(!canMove()){fresh();clearPraise();$('notice').textContent='Board reshuffled';}busy=false;draw()}
 function finish(){busy=false;finished=true;let win=objective(),stars=win?Math.max(1,starCount(score)):0,prior=data.best[level]||{stars:0,score:0};if(win){data.best[level]={stars:Math.max(prior.stars,stars),score:Math.max(prior.score,score)};data.unlocked=Math.max(data.unlocked,level+1);if(!prior.stars){data.boost.pick++;if(level%3===0)data.boost.mix++;if(level%5===0)data.boost.moves++}persist()}draw();$('resultTitle').textContent=win?'Level '+level:'Try again';$('resultStars').innerHTML=starHTML(stars);$('resultText').textContent=score.toLocaleString('en-US')+' points'+(win?' · Best: '+data.best[level].stars+'/5 stars':' · Goal not reached');$('nextLevel').hidden=!win;$('result').hidden=false}
 async function move(a,b){
- if(busy||finished||!adj(a,b))return;busy=true;selected=-1;boostMode='';clearPraise();swap(a,b);draw();hapticPulse('move');await wait(35);
+ if(busy||finished||!adj(a,b))return;busy=true;selected=-1;boostMode='';swap(a,b);draw();hapticPulse('move');await wait(35);
  const pa=board[a].p,pb=board[b].p,fx=new Map(),triggered=new Set();let hit=null,combo=false;
  if(pa||pb){
   hit=new Set([a,b]);
@@ -328,7 +325,7 @@ async function move(a,b){
  if(!hit&&!matches().length){swap(a,b);busy=false;draw();hapticPulse('return');return}
  moves--;await cascade([b,a],hit,fx,triggered,combo);await finishTurn();
 }
-async function tap(i){if(busy||finished)return;if(boostMode==='pick'){data.boost.pick--;persist();boostMode='';selected=-1;busy=true;clearPraise();hapticPulse('move');await cascade([],new Set([i]));await finishTurn();return}if(selected===i){selected=-1;draw();hapticPulse('select');return}if(selected>=0&&adj(selected,i)){await move(selected,i);return}selected=i;draw();hapticPulse('select')}
+async function tap(i){if(busy||finished)return;if(boostMode==='pick'){data.boost.pick--;persist();boostMode='';selected=-1;busy=true;hapticPulse('move');await cascade([],new Set([i]));await finishTurn();return}if(selected===i){selected=-1;draw();hapticPulse('select');return}if(selected>=0&&adj(selected,i)){await move(selected,i);return}selected=i;draw();hapticPulse('select')}
 let pointer=null;$('board').addEventListener('pointerdown',e=>{let cell=e.target.closest('.tile');if(!cell||busy||finished)return;pointer={i:+cell.dataset.i,x:e.clientX,y:e.clientY,id:e.pointerId};e.preventDefault();$('board').setPointerCapture(e.pointerId)});$('board').addEventListener('pointerup',e=>{if(!pointer||pointer.id!==e.pointerId)return;let {i,x,y}=pointer;pointer=null;let dx=e.clientX-x,dy=e.clientY-y;if(Math.max(Math.abs(dx),Math.abs(dy))>13&&!boostMode){let j=Math.abs(dx)>Math.abs(dy)?i+Math.sign(dx):i+N*Math.sign(dy);if(j>=0&&j<SIZE&&adj(i,j))move(i,j)}else tap(i)});$('board').addEventListener('pointercancel',()=>pointer=null);
 $('board').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){let cell=e.target.closest('.tile');if(cell){e.preventDefault();tap(+cell.dataset.i)}}});
 $('boosters').addEventListener('click',async e=>{let k=e.target.closest('button')?.dataset.boost;if(!k||busy||finished||!data.boost[k])return;selected=-1;if(k==='pick'){boostMode=boostMode===k?'':k;draw();return}boostMode='';data.boost[k]--;persist();if(k==='mix'){fresh();hapticPulse('move')}else{moves+=5;hapticPulse('select')}draw()});
@@ -352,6 +349,7 @@ function drawMap(){
 $('mapBtn').onclick=showMap;$('resultMap').onclick=showMap;$('prev').onclick=()=>{if(page>0){page--;drawMap()}};$('next').onclick=()=>{if((page+1)*24<data.unlocked){page++;drawMap()}};$('resume').onclick=()=>{if(finished){start(level)}else showPlay()};$('restart').onclick=()=>{if(!busy)start(level)};$('nextLevel').onclick=()=>start(level+1);$('retry').onclick=()=>start(level);
 start(data.unlocked);if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></body></html>
+
 
 
 
