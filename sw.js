@@ -1,4 +1,4 @@
-const CACHE='zanziberries-alpha-8-1';
+const CACHE='zanziberries-alpha-9';
 const assets=['./','./index.html','./manifest.webmanifest','./icon.png','./icon-192.png'];
 self.addEventListener('install',event=>event.waitUntil(
  caches.open(CACHE).then(cache=>cache.addAll(assets.map(path=>new Request(new URL(path,self.registration.scope),{cache:'reload'})))).then(()=>self.skipWaiting())
@@ -26,3 +26,4 @@ self.addEventListener('fetch',event=>{
   }
  })());
 });
+
